@@ -1030,65 +1030,50 @@ window.__dailyVerses = [
         else showToast('Lagu lokal pengguna lain tidak tersedia di perangkat Anda');
     };
 
-    function renderChatMessages() {
-        const container = document.getElementById('chat-messages');
-        if (!chatMessages.length) {
-            container.innerHTML = `
-                <div class="h-full flex flex-col items-center justify-center text-center px-6 py-12 opacity-80">
-                    <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-3 text-indigo-400">
-                        <i data-lucide="message-square-dashed" class="w-7 h-7"></i>
-                    </div>
-                    <p class="text-sm font-medium text-slate-200">Belum ada pesan</p>
-                    <p class="text-xs text-slate-400 mt-1 max-w-xs">Mulai percakapan atau bagikan lagu yang sedang diputar!</p>
-                </div>`;
-            safeCreateIcons(); return;
-        }
-        container.innerHTML = chatMessages.map(msg => {
-            if (msg.type === 'system') {
-                // Cek apakah ini pesan "bergabung"
-                const joinMatch = msg.text.match(/^(.+) bergabung/);
-                if (joinMatch) {
-                    const joinedName = joinMatch[1];
-                    // Saring: Hanya tampilkan jika nama tersebut ada di daftar onlineUsers saat ini
-                    const isStillOnline = onlineUsers.some(u => u.name === joinedName);
-                    if (!isStillOnline) {
-                        return ''; // Sembunyikan pesan jika user sudah offline/keluar
-                    }
-                }
-                return `<div class="flex justify-center msg-enter"><span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-400">${escapeHTML(msg.text)}</span></div>`;
-            }
-            const isMine = msg.sessionId === sessionId;
-            const timeStr = msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
-            const initial = (msg.senderName || 'U').charAt(0).toUpperCase();
-            const grad = msg.senderGradient || 'from-indigo-500 to-purple-600';
+	function renderChatMessages() {
+		const container = document.getElementById('chat-messages');
+		
+		if (!chatMessages.length) {
+			container.innerHTML = `
+				<div class="h-full flex flex-col items-center justify-center text-center px-6 py-12 opacity-80">
+					<div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-3 text-indigo-400">
+						<i data-lucide="message-square-dashed" class="w-7 h-7"></i>
+					</div>
+					<p class="text-sm font-medium text-slate-200">Belum ada pesan</p>
+					<p class="text-xs text-slate-400 mt-1 max-w-xs">Mulai percakapan atau bagikan lagu yang sedang diputar!</p>
+				</div>`;
+			safeCreateIcons(); 
+			return;
+		}
 
-            if (msg.type === 'track_share') {
-                return `
-                    <div class="flex items-start gap-2.5 ${isMine ? 'flex-row-reverse' : ''} msg-enter">
-                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br ${grad} flex items-center justify-center text-xs font-bold text-white shrink-0 mt-1">${initial}</div>
-                        <div class="max-w-[82%] sm:max-w-[72%]">
-                            <div class="flex items-center gap-2 mb-1 ${isMine ? 'justify-end' : ''}">
-                                <span class="text-xs font-semibold text-slate-200">${escapeHTML(msg.senderName)}</span>
-                                ${msg.senderStatus ? `<span class="text-[10px] text-indigo-300/80 bg-indigo-500/15 px-1.5 py-0.5 rounded">${escapeHTML(msg.senderStatus)}</span>` : ''}
-                                <span class="text-[10px] text-slate-500">${timeStr}</span>
-                            </div>
-                            <div class="p-3 rounded-2xl bg-gradient-to-r from-indigo-950/90 to-purple-950/90 border border-indigo-400/30 shadow-lg flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${msg.trackGradient || 'from-indigo-500 to-pink-500'} flex items-center justify-center text-white shrink-0">
-                                    <i data-lucide="disc-3" class="w-6 h-6"></i>
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-[10px] uppercase tracking-wider text-indigo-300 font-semibold">Sedang Mendengarkan</p>
-                                    <p class="text-sm font-bold text-white truncate">${escapeHTML(msg.trackTitle)}</p>
-                                    <p class="text-xs text-slate-300 truncate">${escapeHTML(msg.trackArtist)}</p>
-                                </div>
-                                <button onclick="playSharedTrack('${escapeHTML(msg.trackId || '')}', '${escapeHTML(msg.trackTitle || '')}')"
-                                    class="p-2.5 rounded-xl bg-white/10 hover:bg-indigo-500 text-white transition shrink-0">
-                                    <i data-lucide="play" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>`;
-            }
+		container.innerHTML = chatMessages.map(msg => {
+			// --- 1. FILTER PESAN SISTEM ---
+			if (msg.type === 'system') {
+				// Cek apakah ini pesan "bergabung"
+				const joinMatch = msg.text.match(/^(.+) bergabung/);
+				if (joinMatch) {
+					const joinedName = joinMatch[1].trim();
+					// Saring: Hanya tampilkan jika nama tersebut ada di daftar onlineUsers
+					const isStillOnline = onlineUsers.some(u => u.name === joinedName);
+					if (!isStillOnline) {
+						return ''; // Sembunyikan pesan jika user sudah offline
+					}
+				}
+				return `
+					<div class="flex justify-center msg-enter">
+						<span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-400">
+							${escapeHTML(msg.text)}
+						</span>
+					</div>`;
+			}
+
+			// --- 2. PESAN CHAT BIASA & SHARE LAGU ---
+			const isMine = msg.sessionId === sessionId;
+			const timeStr = msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+			const initial = (msg.senderName || 'U').charAt(0).toUpperCase();
+			const grad = msg.senderGradient || 'from-indigo-500 to-purple-600';
+
+			// --- 3. PESAN SHARE AYAT ---
 			if (msg.type === 'verse_share') {
 				return `
 					<div class="flex items-start gap-2.5 ${isMine ? 'flex-row-reverse' : ''} msg-enter">
@@ -1101,11 +1086,11 @@ window.__dailyVerses = [
 								<span class="text-[10px] text-emerald-300/80 bg-emerald-500/15 px-1.5 py-0.5 rounded">📖 Ayat</span>
 								<span class="text-[10px] text-slate-500">${timeStr}</span>
 							</div>
-							<div class="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-950/90 to-teal-950/80 border border-emerald-400/30 shadow-lg">
+							<div class="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-950/90 to-teal-950/80 border border-emerald-400/30 shadow-lg text-center">
 								<p class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold mb-1">
 									QS. ${escapeHTML(msg.verseSurah)} : ${escapeHTML(msg.verseAyat)}
 								</p>
-								<p dir="rtl" class="text-lg leading-loose text-emerald-100 text-center my-2" style="font-family: 'Amiri', 'Scheherazade New', serif;">
+								<p dir="rtl" class="text-lg leading-loose text-emerald-100 my-2" style="font-family: 'Amiri', 'Scheherazade New', serif;">
 									${escapeHTML(msg.verseArabic)}
 								</p>
 								<p class="text-xs text-slate-200 italic leading-relaxed">"${escapeHTML(msg.verseTranslation)}"</p>
@@ -1113,22 +1098,56 @@ window.__dailyVerses = [
 						</div>
 					</div>`;
 			}
-            return `
-                <div class="flex items-start gap-2.5 ${isMine ? 'flex-row-reverse' : ''} msg-enter">
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br ${grad} flex items-center justify-center text-xs font-bold text-white shrink-0 mt-1">${initial}</div>
-                    <div class="max-w-[80%] sm:max-w-[72%]">
-                        <div class="flex items-center gap-1.5 mb-1 ${isMine ? 'justify-end' : ''}">
-                            <span class="text-xs font-semibold text-slate-200">${escapeHTML(msg.senderName)}</span>
-                            ${msg.senderStatus ? `<span class="text-[10px] text-slate-400 truncate max-w-[130px]">• ${escapeHTML(msg.senderStatus)}</span>` : ''}
-                            <span class="text-[10px] text-slate-500">${timeStr}</span>
-                        </div>
-                        <div class="px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${isMe = isMine ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-tr-sm shadow-md shadow-indigo-500/20' : 'bg-white/10 border border-white/10 text-slate-100 rounded-tl-sm'}">${escapeHTML(msg.text)}</div>
-                    </div>
-                </div>`;
-        }).join('');
-        safeCreateIcons();
-        container.scrollTop = container.scrollHeight;
-    }
+
+			// --- 4. PESAN SHARE LAGU ---
+			if (msg.type === 'track_share') {
+				return `
+					<div class="flex items-start gap-2.5 ${isMine ? 'flex-row-reverse' : ''} msg-enter">
+						<div class="w-8 h-8 rounded-xl bg-gradient-to-br ${grad} flex items-center justify-center text-xs font-bold text-white shrink-0 mt-1">${initial}</div>
+						<div class="max-w-[82%] sm:max-w-[72%]">
+							<div class="flex items-center gap-2 mb-1 ${isMine ? 'justify-end' : ''}">
+								<span class="text-xs font-semibold text-slate-200">${escapeHTML(msg.senderName)}</span>
+								${msg.senderStatus ? `<span class="text-[10px] text-indigo-300/80 bg-indigo-500/15 px-1.5 py-0.5 rounded">${escapeHTML(msg.senderStatus)}</span>` : ''}
+								<span class="text-[10px] text-slate-500">${timeStr}</span>
+							</div>
+							<div class="p-3 rounded-2xl bg-gradient-to-r from-indigo-950/90 to-purple-950/90 border border-indigo-400/30 shadow-lg flex items-center gap-3">
+								<div class="w-11 h-11 rounded-xl bg-gradient-to-br ${msg.trackGradient || 'from-indigo-500 to-pink-500'} flex items-center justify-center text-white shrink-0">
+									<i data-lucide="disc-3" class="w-6 h-6"></i>
+								</div>
+								<div class="min-w-0 flex-1">
+									<p class="text-[10px] uppercase tracking-wider text-indigo-300 font-semibold">Sedang Mendengarkan</p>
+									<p class="text-sm font-bold text-white truncate">${escapeHTML(msg.trackTitle)}</p>
+									<p class="text-xs text-slate-300 truncate">${escapeHTML(msg.trackArtist)}</p>
+								</div>
+								<button onclick="playSharedTrack('${escapeHTML(msg.trackId || '')}', '${escapeHTML(msg.trackTitle || '')}')"
+									class="p-2.5 rounded-xl bg-white/10 hover:bg-indigo-500 text-white transition shrink-0">
+									<i data-lucide="play" class="w-4 h-4"></i>
+								</button>
+							</div>
+						</div>
+					</div>`;
+			}
+
+			// --- 5. PESAN TEKS BIASA ---
+			return `
+				<div class="flex items-start gap-2.5 ${isMine ? 'flex-row-reverse' : ''} msg-enter">
+					<div class="w-8 h-8 rounded-xl bg-gradient-to-br ${grad} flex items-center justify-center text-xs font-bold text-white shrink-0 mt-1">${initial}</div>
+					<div class="max-w-[80%] sm:max-w-[72%]">
+						<div class="flex items-center gap-1.5 mb-1 ${isMine ? 'justify-end' : ''}">
+							<span class="text-xs font-semibold text-slate-200">${escapeHTML(msg.senderName)}</span>
+							${msg.senderStatus ? `<span class="text-[10px] text-slate-400 truncate max-w-[130px]">• ${escapeHTML(msg.senderStatus)}</span>` : ''}
+							<span class="text-[10px] text-slate-500">${timeStr}</span>
+						</div>
+						<div class="px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${isMine ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-tr-sm shadow-md shadow-indigo-500/20' : 'bg-white/10 border border-white/10 text-slate-100 rounded-tl-sm'}">
+							${escapeHTML(msg.text)}
+						</div>
+					</div>
+				</div>`;
+		}).join('');
+		
+		safeCreateIcons();
+		container.scrollTop = container.scrollHeight;
+	}
 
     function renderEmojiPicker() {
         const bar = document.getElementById('emoji-picker-bar');
