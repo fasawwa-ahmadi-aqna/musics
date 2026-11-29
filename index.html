@@ -233,7 +233,7 @@ window.__dailyVerses = [
 			</div>
 
 			<!-- Tombol Aksi -->
-			<div class="relative flex md:flex-col items-center gap-2 shrink-0 w-full md:w-auto mt-2 md:mt-0">
+			<div class="relative flex md:flex-col items-center gap-2 shrink-0 w-full md:w-auto mt-3 md:mt-0">
 				<button onclick="shareVerseToChat()" class="flex-1 md:w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition active:scale-95 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
 					<i data-lucide="share-2" class="w-4 h-4"></i>
 					<span>Bagikan ke Chat</span>
@@ -251,93 +251,95 @@ window.__dailyVerses = [
         <!-- LEFT COLUMN: Music Player & Playlist (5 cols on lg) -->
         <section class="lg:col-span-5 flex flex-col gap-5">
             <!-- Player Card -->
-            <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
-                <!-- Status Pill & Share Button -->
-                <div class="flex items-center justify-between gap-2 mb-5">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-slate-300">
-                        <span id="player-pulse-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-                        <span id="player-status-text">Dijeda</span>
-                    </div>
-                    <button onclick="shareCurrentTrackToChat()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-indigo-500/20 to-purple-500/20 hover:from-indigo-500/30 hover:to-purple-500/30 border border-indigo-400/30 text-xs font-medium text-indigo-200 transition active:scale-95">
-                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                        <span>Bagikan ke Chat</span>
-                    </button>
-                </div>
+			<div class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl relative overflow-hidden">
+				<!-- Status Pill & Share Button -->
+				<div class="flex items-center justify-between gap-2 mb-4 sm:mb-5">
+					<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] sm:text-xs text-slate-300">
+						<span id="player-pulse-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+						<span id="player-status-text">Dijeda</span>
+					</div>
+					<button onclick="shareCurrentTrackToChat()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-500/20 to-purple-500/20 hover:from-indigo-500/30 hover:to-purple-500/30 border border-indigo-400/30 text-[10px] sm:text-xs font-medium text-indigo-200 transition active:scale-95">
+						<i data-lucide="share-2" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+						<span class="hidden sm:inline">Bagikan ke Chat</span>
+						<span class="inline sm:hidden">Bagikan</span>
+					</button>
+				</div>
 
-                <!-- Vinyl Artwork & Visualizer -->
-                <div class="flex flex-col items-center text-center">
-                    <div class="relative w-44 h-44 sm:w-52 sm:h-52 mb-5 flex items-center justify-center">
-                        <!-- Outer Glow -->
-                        <div id="album-glow" class="absolute inset-2 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 blur-xl opacity-30 transition-opacity duration-500"></div>
-                        <!-- Spinning Vinyl Disc -->
-                        <div id="vinyl-disc" class="relative w-full h-full rounded-full bg-slate-900 border-4 border-slate-800 shadow-2xl flex items-center justify-center vinyl-spin paused-spin overflow-hidden">
-                            <!-- Vinyl Grooves -->
-                            <div class="absolute inset-3 rounded-full border border-white/5"></div>
-                            <div class="absolute inset-6 rounded-full border border-white/5"></div>
-                            <div class="absolute inset-9 rounded-full border border-white/5"></div>
-                            <!-- Center Album Art -->
-                            <div id="album-art-gradient" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 flex items-center justify-center shadow-inner border-4 border-slate-950">
-                                <i data-lucide="music" class="w-9 h-9 text-white/90"></i>
-                            </div>
-                            <!-- Spindle Hole -->
-                            <div class="absolute w-3.5 h-3.5 rounded-full bg-slate-950 border border-white/20"></div>
-                        </div>
-                    </div>
+				<!-- Vinyl Artwork & Visualizer -->
+				<div class="flex flex-col items-center text-center">
+					<!-- Ukuran vinyl dikecilkan di mobile (w-36), tetap besar di desktop (w-52) -->
+					<div class="relative w-36 h-36 sm:w-52 sm:h-52 mb-4 sm:mb-5 flex items-center justify-center">
+						<!-- Outer Glow -->
+						<div id="album-glow" class="absolute inset-2 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 blur-xl opacity-30 transition-opacity duration-500"></div>
+						<!-- Spinning Vinyl Disc -->
+						<div id="vinyl-disc" class="relative w-full h-full rounded-full bg-slate-900 border-[3px] sm:border-4 border-slate-800 shadow-2xl flex items-center justify-center vinyl-spin paused-spin overflow-hidden">
+							<!-- Vinyl Grooves -->
+							<div class="absolute inset-2 sm:inset-3 rounded-full border border-white/5"></div>
+							<div class="absolute inset-4 sm:inset-6 rounded-full border border-white/5"></div>
+							<div class="absolute inset-6 sm:inset-9 rounded-full border border-white/5"></div>
+							<!-- Center Album Art -->
+							<div id="album-art-gradient" class="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 flex items-center justify-center shadow-inner border-[3px] sm:border-4 border-slate-950">
+								<i data-lucide="music" class="w-7 h-7 sm:w-9 sm:h-9 text-white/90"></i>
+							</div>
+							<!-- Spindle Hole -->
+							<div class="absolute w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-950 border border-white/20"></div>
+						</div>
+					</div>
 
-                    <!-- Track Title & Artist -->
-                    <h2 id="track-title" class="font-display font-bold text-xl sm:text-2xl text-white line-clamp-1">Midnight Lo-Fi Chill</h2>
-                    <p id="track-artist" class="text-sm text-indigo-300/90 mt-1">VibeSync Ambient Synth</p>
+					<!-- Track Title & Artist -->
+					<h2 id="track-title" class="font-display font-bold text-lg sm:text-2xl text-white line-clamp-1">Midnight Lo-Fi Chill</h2>
+					<p id="track-artist" class="text-xs sm:text-sm text-indigo-300/90 mt-0.5 sm:mt-1">VibeSync Ambient Synth</p>
 
-                    <!-- Frequency Visualizer Bars -->
-                    <div id="visualizer-container" class="w-full h-12 flex items-end justify-center gap-1 mt-5 px-4">
-                        <!-- Bars injected via JS -->
-                    </div>
-                </div>
+					<!-- Frequency Visualizer Bars (Dibuat lebih pendek di HP) -->
+					<div id="visualizer-container" class="w-full h-8 sm:h-12 flex items-end justify-center gap-1 mt-3 sm:mt-5 px-2 sm:px-4">
+						<!-- Bars injected via JS -->
+					</div>
+				</div>
 
-                <!-- Progress Scrubber -->
-                <div class="mt-5">
-                    <input id="progress-slider" type="range" min="0" max="100" value="0" class="w-full accent-indigo-500 bg-slate-800 rounded-lg h-1.5">
-                    <div class="flex justify-between text-[11px] font-medium text-slate-400 mt-1.5">
-                        <span id="current-time">0:00</span>
-                        <span id="total-duration">2:30</span>
-                    </div>
-                </div>
+				<!-- Progress Scrubber -->
+				<div class="mt-4 sm:mt-5">
+					<input id="progress-slider" type="range" min="0" max="100" value="0" class="w-full accent-indigo-500 bg-slate-800 rounded-lg h-1 sm:h-1.5">
+					<div class="flex justify-between text-[10px] sm:text-[11px] font-medium text-slate-400 mt-1 sm:mt-1.5">
+						<span id="current-time">0:00</span>
+						<span id="total-duration">3:36</span>
+					</div>
+				</div>
 
-                <!-- Main Playback Controls -->
-                <div class="flex items-center justify-center gap-4 sm:gap-6 mt-4">
-                    <button onclick="toggleShuffle()" id="btn-shuffle" class="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition" title="Acak Lagu">
-                        <i data-lucide="shuffle" class="w-4 h-4"></i>
-                    </button>
-                    <button onclick="prevTrack()" class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-white transition active:scale-95" title="Sebelumnya">
-                        <i data-lucide="skip-back" class="w-5 h-5"></i>
-                    </button>
-                    <button onclick="togglePlay()" id="btn-play" class="w-14 h-14 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white flex items-center justify-center shadow-lg shadow-indigo-500/35 transition transform active:scale-95" title="Putar / Jeda">
-                        <i id="play-icon" data-lucide="play" class="w-6 h-6 ml-0.5"></i>
-                    </button>
-                    <button onclick="nextTrack()" class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-white transition active:scale-95" title="Berikutnya">
-                        <i data-lucide="skip-forward" class="w-5 h-5"></i>
-                    </button>
-                    <button onclick="toggleRepeat()" id="btn-repeat" class="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition" title="Ulangi Lagu">
-                        <i data-lucide="repeat" class="w-4 h-4"></i>
-                    </button>
-                </div>
+				<!-- Main Playback Controls (Ukuran tombol disesuaikan) -->
+				<div class="flex items-center justify-center gap-3 sm:gap-6 mt-4">
+					<button onclick="toggleShuffle()" id="btn-shuffle" class="p-2 sm:p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition" title="Acak Lagu">
+						<i data-lucide="shuffle" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+					</button>
+					<button onclick="prevTrack()" class="p-2.5 sm:p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-white transition active:scale-95" title="Sebelumnya">
+						<i data-lucide="skip-back" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+					</button>
+					<button onclick="togglePlay()" id="btn-play" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white flex items-center justify-center shadow-lg shadow-indigo-500/35 transition transform active:scale-95" title="Putar / Jeda">
+						<i id="play-icon" data-lucide="play" class="w-5 h-5 sm:w-6 sm:h-6 ml-0.5"></i>
+					</button>
+					<button onclick="nextTrack()" class="p-2.5 sm:p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-white transition active:scale-95" title="Berikutnya">
+						<i data-lucide="skip-forward" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+					</button>
+					<button onclick="toggleRepeat()" id="btn-repeat" class="p-2 sm:p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition" title="Ulangi Lagu">
+						<i data-lucide="repeat" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+					</button>
+				</div>
 
-                <!-- Volume & Upload Local Audio -->
-                <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2 flex-1 min-w-[130px]">
-                        <button onclick="toggleMute()" class="text-slate-400 hover:text-white transition">
-                            <i id="volume-icon" data-lucide="volume-2" class="w-4 h-4"></i>
-                        </button>
-                        <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.75" class="w-full max-w-[110px] bg-slate-800 rounded-lg h-1.5">
-                    </div>
+				<!-- Volume & Upload Local Audio -->
+				<div class="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+					<div class="flex items-center gap-2 flex-1 min-w-[100px]">
+						<button onclick="toggleMute()" class="text-slate-400 hover:text-white transition">
+							<i id="volume-icon" data-lucide="volume-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+						</button>
+						<input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.75" class="w-full max-w-[80px] sm:max-w-[110px] bg-slate-800 rounded-lg h-1 sm:h-1.5">
+					</div>
 
-                    <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">
-                        <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-400"></i>
-                        <span>Upload Lagu Lokal</span>
-                        <input id="audio-upload" type="file" accept="audio/*" multiple class="hidden" onchange="handleAudioUpload(event)">
-                    </label>
-                </div>
-            </div>
+					<label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] sm:text-xs font-medium text-slate-200 transition">
+						<i data-lucide="upload" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-400"></i>
+						<span>Upload Lokal</span>
+						<input id="audio-upload" type="file" accept="audio/*" multiple class="hidden" onchange="handleAudioUpload(event)">
+					</label>
+				</div>
+			</div>
 
             <!-- Playlist Card -->
             <div class="glass-panel rounded-3xl p-5 shadow-xl">
@@ -380,12 +382,12 @@ window.__dailyVerses = [
                 </div>
 
                 <!-- Horizontal / Grid List of Real Active Users -->
-                <div id="online-users-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pr-1">
+				<div id="online-users-list" class="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-2.5 max-h-48 overflow-y-auto pr-1">
                     <!-- Real-time online users rendered via JS -->
                 </div>
                 <p id="multiuser-hint" class="text-[11px] text-slate-400 mt-3 flex items-center gap-1.5">
                     <i data-lucide="info" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
-                    <span>Pengguna lain yang membuka aplikasi ini akan otomatis muncul secara real-time di daftar ini.</span>
+                    <!--<span>Pengguna lain yang membuka aplikasi ini akan otomatis muncul secara real-time di daftar ini.</span>-->
                 </p>
             </div>
 
@@ -544,7 +546,8 @@ window.__dailyVerses = [
     const QUICK_EMOJIS = ['🎵', '🔥', '❤️', '🙌', '🎧', '☕', '🌙', '✨', '😂', '👏', '💜', '🚀'];
 
     const DEFAULT_TRACKS = [
-        { id: 'ambient-1', title: 'Midnight Lo-Fi Chill', artist: 'VibeSync Ambient Synth', duration: 150, gradient: 'from-indigo-500 via-purple-600 to-pink-500', url: 'https://kaligiri-maju.com/public/assets/audio2026_11_29.mp3', isSynth: false }
+        { id: 'ambient-1', title: 'Midnight Lo-Fi Chill', artist: 'VibeSync Ambient Synth', duration: 150, gradient: 'from-indigo-500 via-purple-600 to-pink-500', url: 'https://kaligiri-maju.com/public/assets/audio2026_11_29.mp3', isSynth: false },
+        { id: 'ambient-2', title: 'Neon Rain in Jakarta', artist: 'VibeSync Dreamwave', duration: 180, gradient: 'from-cyan-500 via-blue-600 to-indigo-600', chord: [196, 246.94, 293.66, 369.99], isSynth: true }
     ];
 
     const sessionId = 'sess_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
@@ -940,35 +943,39 @@ window.__dailyVerses = [
     // 7. RENDER MEMBERS
     // ==========================================
     function renderMembersList() {
-        const container = document.getElementById('online-users-list');
-        const badge = document.getElementById('online-count-badge');
-        badge.textContent = `${onlineUsers.length || 1} Online`;
-        container.innerHTML = onlineUsers.map(user => {
-            const isMe = user.sessionId === sessionId;
-            const initial = (user.name || 'U').charAt(0).toUpperCase();
-            const grad = user.gradient || 'from-indigo-500 to-purple-600';
-            return `
-                <div class="flex items-start gap-3 p-3 rounded-2xl ${isMe ? 'bg-indigo-500/15 border border-indigo-400/30' : 'bg-white/5 border border-white/10'} transition">
-                    <div class="relative shrink-0">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${grad} flex items-center justify-center font-bold text-sm text-white shadow">${initial}</div>
-                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-1.5">
-                            <p class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHTML(user.name)}</p>
-                            ${isMe ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/30 text-indigo-200 shrink-0">(Anda)</span>' : ''}
-                        </div>
-                        <p class="text-xs text-indigo-200/90 truncate mt-0.5">${escapeHTML(user.status || '🎧 Mendengarkan musik')}</p>
-                        ${user.isPlaying && user.currentTrack ? `
-                            <div class="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/20 text-[10px] text-emerald-300 max-w-full">
-                                <i data-lucide="music" class="w-2.5 h-2.5 shrink-0 animate-bounce"></i>
-                                <span class="truncate">${escapeHTML(user.currentTrack)}</span>
-                            </div>` : ''}
-                    </div>
-                </div>`;
-        }).join('');
-        safeCreateIcons();
-    }
+		const container = document.getElementById('online-users-list');
+		const badge = document.getElementById('online-count-badge');
+		badge.textContent = `${onlineUsers.length || 1} Online`;
+		
+		container.innerHTML = onlineUsers.map(user => {
+			const isMe = user.sessionId === sessionId;
+			const initial = (user.name || 'U').charAt(0).toUpperCase();
+			const grad = user.gradient || 'from-indigo-500 to-purple-600';
+			
+			// Penyesuaian untuk grid 2 kolom (mobile) & 3 kolom (desktop)
+			return `
+				<div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-2xl ${isMe ? 'bg-indigo-500/15 border border-indigo-400/30' : 'bg-white/5 border border-white/10'} transition relative">
+					<div class="relative shrink-0">
+						<div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br ${grad} flex items-center justify-center font-bold text-xs sm:text-sm text-white shadow">${initial}</div>
+						<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
+					</div>
+					<div class="min-w-0 flex-1 w-full">
+						<div class="flex items-center gap-1 flex-wrap">
+							<p class="text-[11px] sm:text-sm font-semibold text-white truncate">${escapeHTML(user.name)}</p>
+							${isMe ? '<span class="px-1 py-0.5 rounded text-[8px] sm:text-[10px] font-bold bg-indigo-500/30 text-indigo-200 shrink-0">(Anda)</span>' : ''}
+						</div>
+						<p class="text-[10px] sm:text-xs text-indigo-200/90 truncate mt-0.5">${escapeHTML(user.status || '🎧 Santai')}</p>
+						
+						${user.isPlaying && user.currentTrack ? `
+							<div class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/20 text-[9px] sm:text-[10px] text-emerald-300 max-w-full">
+								<i data-lucide="music" class="w-2.5 h-2.5 shrink-0 animate-bounce"></i>
+								<span class="truncate">${escapeHTML(user.currentTrack)}</span>
+							</div>` : ''}
+					</div>
+				</div>`;
+		}).join('');
+		safeCreateIcons();
+	}
 
     // ==========================================
     // 8. CHAT
