@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fazz QR Code Scanner</title>
+  <title>Fazz Scanner & Kamera GPS</title>
   <link rel="icon" type="image/png" href="logo_fazz.png">
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
@@ -15,6 +15,7 @@
       --accent: #38bdf8;
       --accent-hover: #0284c7;
       --success: #22c55e;
+      --warn: #f59e0b;
       --danger: #ef4444;
       --border: #334155;
     }
@@ -38,7 +39,7 @@
 
     .container {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -51,33 +52,80 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     h1 {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       margin-bottom: 4px;
     }
 
     .subtitle {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
-    #reader {
+    .menu-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .menu-panel {
+      display: none;
+    }
+
+    .menu-panel.active {
+      display: block;
+    }
+
+    #reader,
+    .gps-camera-frame {
       width: 100%;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: #090d16;
       min-height: 260px;
+      position: relative;
+    }
+
+    #gpsVideo {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #090d16;
+      max-height: 360px;
+      object-fit: cover;
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     button, .file-label {
@@ -115,6 +163,12 @@
       color: #fff;
     }
 
+    button.success {
+      background: var(--success);
+      color: #052e16;
+      border-color: var(--success);
+    }
+
     button.danger:hover {
       border-color: var(--danger);
       color: #fca5a5;
@@ -129,8 +183,46 @@
       display: none;
     }
 
+    .note-input {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .note-input::placeholder {
+      color: var(--muted);
+    }
+
+    .gps-info-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .gps-coords {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .gps-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .result-box, .history-box {
-      margin-top: 20px;
+      margin-top: 18px;
       padding: 16px;
       border-radius: 12px;
       background: #0f172a;
@@ -160,13 +252,13 @@
       font-size: 0.95rem;
       line-height: 1.5;
       min-height: 24px;
-      color: var(--text);
     }
 
     .result-actions {
       display: flex;
       gap: 10px;
       margin-top: 12px;
+      flex-wrap: wrap;
     }
 
     .status {
@@ -176,12 +268,16 @@
       min-height: 18px;
     }
 
-    .status.success {
-      color: var(--success);
-    }
+    .status.success { color: var(--success); }
+    .status.warn { color: var(--warn); }
+    .status.error { color: var(--danger); }
 
-    .status.error {
-      color: var(--danger);
+    #gpsPreviewImg {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: none;
+      margin-top: 8px;
     }
 
     .history-list {
@@ -215,7 +311,6 @@
       word-break: break-word;
       font-size: 0.9rem;
       line-height: 1.4;
-      color: var(--text);
     }
 
     .history-actions {
@@ -225,15 +320,20 @@
     }
 
     .history-actions button,
-    .history-actions a {
+    .history-actions a,
+    .result-actions a.download-btn {
       flex: 0 0 auto;
-      padding: 6px 10px;
-      font-size: 0.78rem;
+      padding: 7px 11px;
+      font-size: 0.8rem;
       border-radius: 8px;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .history-actions a.link-btn {
+    .history-actions a.link-btn,
+    .download-btn {
       background: var(--accent);
       color: #082f49;
       font-weight: 600;
@@ -252,59 +352,127 @@
   <main class="container">
     <div class="top-bar">
       <div>
-        <h1>Fazz QR Code Scanner</h1>
-        <p class="subtitle">Arahkan kamera ke QR Code atau pilih gambar dari perangkat Anda.</p>
+        <h1>Fazz Utility</h1>
+        <p class="subtitle">Pilih menu utama: Scan QR atau Kamera GPS.</p>
       </div>
       <button id="soundToggleBtn" class="compact" type="button" aria-pressed="true">
         Suara: Aktif
       </button>
     </div>
 
-    <div id="reader"></div>
+    <!-- 2 Menu Utama -->
+    <nav class="menu-tabs" role="tablist" aria-label="Menu Utama">
+      <button id="tabQr" class="tab-btn active" type="button" role="tab" aria-selected="true" data-menu="qr">
+        1. Scan QR
+      </button>
+      <button id="tabGpsCam" class="tab-btn" type="button" role="tab" aria-selected="false" data-menu="gps-cam">
+        2. Kamera GPS
+      </button>
+    </nav>
 
-    <div class="controls">
-      <button id="startBtn" class="primary" type="button">Mulai Kamera</button>
-      <button id="stopBtn" class="danger" type="button" disabled>Stop Kamera</button>
-      <label class="file-label" for="fileInput">Upload Gambar</label>
-      <input id="fileInput" type="file" accept="image/*" />
-    </div>
+    <!-- MENU 1: SCAN QR -->
+    <section id="panelQr" class="menu-panel active" role="tabpanel" aria-labelledby="tabQr">
+      <div id="reader"></div>
 
-    <div id="statusMsg" class="status">Kamera belum aktif.</div>
-
-    <section class="result-box" aria-live="polite">
-      <div class="section-header">
-        <span>Hasil Pemindaian</span>
-        <span id="formatBadge" class="badge">Menunggu</span>
+      <div class="controls">
+        <button id="startQrBtn" class="primary" type="button">Mulai Kamera QR</button>
+        <button id="stopQrBtn" class="danger" type="button" disabled>Stop Kamera</button>
+        <label class="file-label" for="fileInput">Upload Gambar</label>
+        <input id="fileInput" type="file" accept="image/*" />
       </div>
-      <div id="resultText" class="result-text">Belum ada QR Code yang dipindai.</div>
-      <div class="result-actions">
-        <button id="copyBtn" type="button" disabled>Salin Teks</button>
-        <a id="openLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none; flex:1;">
-          <button type="button" class="primary" style="width:100%;">Buka Tautan</button>
-        </a>
-      </div>
+
+      <div id="qrStatus" class="status">Kamera QR belum aktif.</div>
+
+      <section class="result-box" aria-live="polite">
+        <div class="section-header">
+          <span>Hasil Pemindaian</span>
+          <span id="formatBadge" class="badge">Menunggu</span>
+        </div>
+        <div id="resultText" class="result-text">Belum ada QR Code yang dipindai.</div>
+        <div class="result-actions">
+          <button id="copyBtn" type="button" disabled>Salin Teks</button>
+          <a id="openLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none; flex:1;">
+            <button type="button" class="primary" style="width:100%;">Buka Tautan</button>
+          </a>
+        </div>
+      </section>
+
+      <section class="history-box" aria-label="Riwayat Pemindaian">
+        <div class="section-header">
+          <span>Riwayat Scan (<span id="historyCount">0</span>)</span>
+          <button id="clearHistoryBtn" class="compact danger" type="button" disabled>Hapus Riwayat</button>
+        </div>
+        <ul id="historyList" class="history-list"></ul>
+      </section>
     </section>
 
-    <section class="history-box" aria-label="Riwayat Pemindaian">
-      <div class="section-header">
-        <span>Riwayat Scan (<span id="historyCount">0</span>)</span>
-        <button id="clearHistoryBtn" class="compact danger" type="button" disabled>Hapus Riwayat</button>
+    <!-- MENU 2: KAMERA GPS -->
+    <section id="panelGpsCam" class="menu-panel" role="tabpanel" aria-labelledby="tabGpsCam">
+      <div class="gps-info-bar">
+        <div>
+          <div id="gpsCoords" class="gps-coords">Koordinat: belum diambil</div>
+          <div id="gpsMeta" class="gps-meta">Tekan Refresh GPS atau Nyalakan Kamera GPS</div>
+        </div>
+        <button id="refreshGpsBtn" class="compact" type="button">Refresh GPS</button>
       </div>
-      <ul id="historyList" class="history-list"></ul>
+
+      <div class="gps-camera-frame">
+        <video id="gpsVideo" playsinline autoplay muted></video>
+      </div>
+
+      <input id="gpsNoteInput" class="note-input" type="text" placeholder="Catatan lokasi / proyek (opsional)..." />
+
+      <div class="controls">
+        <button id="startGpsCamBtn" class="primary" type="button">Nyalakan Kamera</button>
+        <button id="captureGpsBtn" class="success" type="button" disabled>Ambil Foto GPS</button>
+        <button id="stopGpsCamBtn" class="danger" type="button" disabled>Matikan Kamera</button>
+      </div>
+
+      <div id="gpsCamStatus" class="status">Kamera GPS belum aktif.</div>
+
+      <section class="result-box">
+        <div class="section-header">
+          <span>Hasil Foto + Watermark GPS</span>
+          <span id="gpsPhotoBadge" class="badge">Kosong</span>
+        </div>
+        <img id="gpsPreviewImg" alt="Hasil foto kamera GPS" />
+        <canvas id="gpsCanvas" style="display:none;"></canvas>
+        <div class="result-actions">
+          <a id="downloadGpsPhotoBtn" class="download-btn" href="#" download="foto-gps.jpg" style="display:none;">
+            Unduh Foto JPG
+          </a>
+        </div>
+      </section>
+
+      <section class="history-box" aria-label="Riwayat Foto GPS">
+        <div class="section-header">
+          <span>Riwayat Foto GPS (<span id="gpsHistoryCount">0</span>)</span>
+          <button id="clearGpsHistoryBtn" class="compact danger" type="button" disabled>Hapus</button>
+        </div>
+        <ul id="gpsHistoryList" class="history-list"></ul>
+      </section>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = "qr_scanner_history_v1";
+    const QR_HISTORY_KEY = "qr_scanner_history_v1";
+    const GPS_HISTORY_KEY = "fazz_gps_photos_v1";
     const SOUND_KEY = "qr_scanner_sound_enabled_v1";
     const MAX_HISTORY = 50;
 
+    // Tabs
+    const tabQr = document.getElementById("tabQr");
+    const tabGpsCam = document.getElementById("tabGpsCam");
+    const panelQr = document.getElementById("panelQr");
+    const panelGpsCam = document.getElementById("panelGpsCam");
+
+    // Menu 1: QR
     const html5QrCode = new Html5Qrcode("reader");
     const soundToggleBtn = document.getElementById("soundToggleBtn");
-    const startBtn = document.getElementById("startBtn");
-    const stopBtn = document.getElementById("stopBtn");
+    const startQrBtn = document.getElementById("startQrBtn");
+    const stopQrBtn = document.getElementById("stopQrBtn");
     const fileInput = document.getElementById("fileInput");
-    const statusMsg = document.getElementById("statusMsg");
+    const qrStatus = document.getElementById("qrStatus");
     const resultText = document.getElementById("resultText");
     const formatBadge = document.getElementById("formatBadge");
     const copyBtn = document.getElementById("copyBtn");
@@ -313,13 +481,84 @@
     const historyCount = document.getElementById("historyCount");
     const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 
-    let isScanning = false;
+    // Menu 2: Kamera GPS
+    const gpsCoordsEl = document.getElementById("gpsCoords");
+    const gpsMetaEl = document.getElementById("gpsMeta");
+    const refreshGpsBtn = document.getElementById("refreshGpsBtn");
+    const gpsVideo = document.getElementById("gpsVideo");
+    const gpsNoteInput = document.getElementById("gpsNoteInput");
+    const startGpsCamBtn = document.getElementById("startGpsCamBtn");
+    const captureGpsBtn = document.getElementById("captureGpsBtn");
+    const stopGpsCamBtn = document.getElementById("stopGpsCamBtn");
+    const gpsCamStatus = document.getElementById("gpsCamStatus");
+    const gpsPhotoBadge = document.getElementById("gpsPhotoBadge");
+    const gpsPreviewImg = document.getElementById("gpsPreviewImg");
+    const gpsCanvas = document.getElementById("gpsCanvas");
+    const downloadGpsPhotoBtn = document.getElementById("downloadGpsPhotoBtn");
+    const gpsHistoryList = document.getElementById("gpsHistoryList");
+    const gpsHistoryCount = document.getElementById("gpsHistoryCount");
+    const clearGpsHistoryBtn = document.getElementById("clearGpsHistoryBtn");
+
+    let isQrScanning = false;
+    let isQrBusy = false;
     let lastDecodedText = "";
     let lastBeepAt = 0;
     let audioCtx = null;
     let soundEnabled = localStorage.getItem(SOUND_KEY) !== "false";
-    let scanHistory = loadHistory();
+    let scanHistory = loadJson(QR_HISTORY_KEY);
+    let gpsHistory = loadJson(GPS_HISTORY_KEY);
 
+    let gpsStream = null;
+    let currentGps = null;
+
+    function loadJson(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Abaikan jika kuota penuh
+      }
+    }
+
+    function formatTimestamp(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleString("id-ID", {
+        day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+
+    // Switch Menu Utama
+    async function switchMenu(menu) {
+      const isQr = menu === "qr";
+      tabQr.classList.toggle("active", isQr);
+      tabGpsCam.classList.toggle("active", !isQr);
+      tabQr.setAttribute("aria-selected", String(isQr));
+      tabGpsCam.setAttribute("aria-selected", String(!isQr));
+      panelQr.classList.toggle("active", isQr);
+      panelGpsCam.classList.toggle("active", !isQr);
+
+      if (isQr) {
+        stopGpsCamera();
+      } else {
+        await stopQrCamera();
+        refreshGps(true);
+      }
+    }
+
+    tabQr.addEventListener("click", () => switchMenu("qr"));
+    tabGpsCam.addEventListener("click", () => switchMenu("gps-cam"));
+
+    // Audio beep QR
     function updateSoundButton() {
       soundToggleBtn.textContent = soundEnabled ? "Suara: Aktif" : "Suara: Mati";
       soundToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
@@ -327,134 +566,90 @@
 
     function playBeep() {
       if (!soundEnabled) return;
-
-      // Cegah bip beruntun terlalu rapat saat kamera membaca frame yang sama
       const now = Date.now();
       if (now - lastBeepAt < 900) return;
       lastBeepAt = now;
-
       try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-
-        const oscillator = audioCtx.createOscillator();
-        const gainNode = audioCtx.createGain();
-
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // Nada A5
-
-        gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 0.015);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
-
-        oscillator.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-
-        oscillator.start(audioCtx.currentTime);
-        oscillator.stop(audioCtx.currentTime + 0.17);
-      } catch {
-        // Abaikan jika browser memblokir audio sebelum interaksi pengguna
-      }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.17);
+      } catch {}
     }
 
-    function loadHistory() {
+    function setQrStatus(msg, type = "") {
+      qrStatus.textContent = msg;
+      qrStatus.className = `status ${type}`.trim();
+    }
+
+    function setGpsCamStatus(msg, type = "") {
+      gpsCamStatus.textContent = msg;
+      gpsCamStatus.className = `status ${type}`.trim();
+    }
+
+    function isValidHttpUrl(str) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
+        const u = new URL(str);
+        return u.protocol === "http:" || u.protocol === "https:";
       } catch {
-        return [];
+        return false;
       }
     }
 
-    function saveHistory() {
+    async function copyToClipboard(text) {
+      if (!text) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(scanHistory));
+        await navigator.clipboard.writeText(text);
+        setQrStatus("Teks disalin ke clipboard.", "success");
       } catch {
-        setStatus("Gagal menyimpan riwayat ke localStorage.", "error");
+        setQrStatus("Gagal menyalin teks.", "error");
       }
     }
 
-    function formatTimestamp(isoString) {
-      const date = new Date(isoString);
-      if (Number.isNaN(date.getTime())) return "";
-      return date.toLocaleString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
+    function addQrHistory(text, formatName) {
+      if (scanHistory.length > 0 && scanHistory[0].text === text) return;
+      scanHistory = [
+        { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, text, format: formatName || "QR_CODE", timestamp: new Date().toISOString() },
+        ...scanHistory
+      ].slice(0, MAX_HISTORY);
+      saveJson(QR_HISTORY_KEY, scanHistory);
+      renderQrHistory();
     }
 
-    function addToHistory(text, formatName) {
-      // Hindari menyimpan item persis sama secara berurutan di posisi teratas
-      if (scanHistory.length > 0 && scanHistory[0].text === text) {
-        return;
-      }
-
-      const entry = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        text,
-        format: formatName || "QR_CODE",
-        timestamp: new Date().toISOString()
-      };
-
-      scanHistory = [entry, ...scanHistory].slice(0, MAX_HISTORY);
-      saveHistory();
-      renderHistory();
-    }
-
-    function renderHistory() {
+    function renderQrHistory() {
       historyCount.textContent = String(scanHistory.length);
       clearHistoryBtn.disabled = scanHistory.length === 0;
       historyList.innerHTML = "";
-
-      if (scanHistory.length === 0) {
-        const empty = document.createElement("li");
-        empty.className = "empty-history";
-        empty.textContent = "Belum ada riwayat scan tersimpan.";
-        historyList.appendChild(empty);
+      if (!scanHistory.length) {
+        historyList.innerHTML = `<li class="empty-history">Belum ada riwayat scan tersimpan.</li>`;
         return;
       }
-
       scanHistory.forEach((item) => {
         const li = document.createElement("li");
         li.className = "history-item";
-
-        const meta = document.createElement("div");
-        meta.className = "history-meta";
-
-        const badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = item.format;
-
-        const time = document.createElement("span");
-        time.textContent = formatTimestamp(item.timestamp);
-
-        meta.append(badge, time);
-
-        const value = document.createElement("div");
-        value.className = "history-value";
-        value.textContent = item.text;
-
-        const actions = document.createElement("div");
-        actions.className = "history-actions";
-
-        const itemCopyBtn = document.createElement("button");
-        itemCopyBtn.type = "button";
-        itemCopyBtn.textContent = "Salin";
-        itemCopyBtn.addEventListener("click", () => copyToClipboard(item.text));
-
-        actions.appendChild(itemCopyBtn);
+        li.innerHTML = `
+          <div class="history-meta"><span class="badge">${item.format}</span><span>${formatTimestamp(item.timestamp)}</span></div>
+          <div class="history-value"></div>
+          <div class="history-actions"></div>
+        `;
+        li.querySelector(".history-value").textContent = item.text;
+        const actions = li.querySelector(".history-actions");
+        const copyItemBtn = document.createElement("button");
+        copyItemBtn.type = "button";
+        copyItemBtn.textContent = "Salin";
+        copyItemBtn.addEventListener("click", () => copyToClipboard(item.text));
+        actions.appendChild(copyItemBtn);
 
         if (isValidHttpUrl(item.text)) {
           const link = document.createElement("a");
@@ -471,50 +666,22 @@
         delBtn.className = "danger";
         delBtn.textContent = "Hapus";
         delBtn.addEventListener("click", () => {
-          scanHistory = scanHistory.filter((entry) => entry.id !== item.id);
-          saveHistory();
-          renderHistory();
+          scanHistory = scanHistory.filter((x) => x.id !== item.id);
+          saveJson(QR_HISTORY_KEY, scanHistory);
+          renderQrHistory();
         });
         actions.appendChild(delBtn);
-
-        li.append(meta, value, actions);
         historyList.appendChild(li);
       });
     }
 
-    function setStatus(msg, type = "") {
-      statusMsg.textContent = msg;
-      statusMsg.className = `status ${type}`.trim();
-    }
-
-    function isValidHttpUrl(str) {
-      try {
-        const url = new URL(str);
-        return url.protocol === "http:" || url.protocol === "https:";
-      } catch {
-        return false;
-      }
-    }
-
-    async function copyToClipboard(text) {
-      if (!text) return;
-      try {
-        await navigator.clipboard.writeText(text);
-        setStatus("Teks disalin ke clipboard.", "success");
-      } catch {
-        setStatus("Gagal menyalin teks ke clipboard.", "error");
-      }
-    }
-
     function handleScanSuccess(decodedText, decodedResult) {
-      const isNewResult = decodedText !== lastDecodedText;
+      const isNew = decodedText !== lastDecodedText;
       const formatName = decodedResult?.result?.format?.formatName || "QR_CODE";
-
       lastDecodedText = decodedText;
       resultText.textContent = decodedText;
       formatBadge.textContent = formatName;
       copyBtn.disabled = false;
-
       if (isValidHttpUrl(decodedText)) {
         openLinkBtn.href = decodedText;
         openLinkBtn.style.display = "block";
@@ -522,54 +689,419 @@
         openLinkBtn.style.display = "none";
         openLinkBtn.removeAttribute("href");
       }
-
-      if (isNewResult) {
+      if (isNew) {
         playBeep();
-        addToHistory(decodedText, formatName);
+        addQrHistory(decodedText, formatName);
       }
-
-      setStatus("QR Code berhasil dibaca!", "success");
+      setQrStatus("QR Code berhasil dibaca!", "success");
     }
 
-    async function startCamera() {
-      if (isScanning) return;
+    async function startQrCamera() {
+      if (isQrScanning || isQrBusy) return;
+      isQrBusy = true;
+      startQrBtn.disabled = true;
       try {
-        setStatus("Meminta izin akses kamera...");
+        setQrStatus("Meminta izin kamera QR...");
         await html5QrCode.start(
           { facingMode: "environment" },
-          {
-            fps: 10,
-            qrbox: { width: 220, height: 220 }
-          },
-          (decodedText, decodedResult) => {
-            handleScanSuccess(decodedText, decodedResult);
-          },
-          () => {
-            // Frame tanpa QR code diabaikan
-          }
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          handleScanSuccess,
+          () => {}
         );
-        isScanning = true;
-        startBtn.disabled = true;
-        stopBtn.disabled = false;
-        setStatus("Kamera aktif. Arahkan ke QR Code.", "success");
+        isQrScanning = true;
+        stopQrBtn.disabled = false;
+        setQrStatus("Kamera QR aktif.", "success");
       } catch (err) {
-        setStatus(`Gagal mengakses kamera: ${err}`, "error");
+        startQrBtn.disabled = false;
+        setQrStatus(`Gagal membuka kamera QR: ${err}`, "error");
+      } finally {
+        isQrBusy = false;
       }
     }
 
-    async function stopCamera() {
-      if (!isScanning) return;
+    async function stopQrCamera() {
+      if (!isQrScanning || isQrBusy) return;
+      isQrBusy = true;
+      stopQrBtn.disabled = true;
       try {
         await html5QrCode.stop();
-        isScanning = false;
-        startBtn.disabled = false;
-        stopBtn.disabled = true;
-        setStatus("Kamera dihentikan.");
-      } catch (err) {
-        setStatus(`Gagal menghentikan kamera: ${err}`, "error");
+        isQrScanning = false;
+        startQrBtn.disabled = false;
+        setQrStatus("Kamera QR dihentikan.");
+      } catch {
+        stopQrBtn.disabled = false;
+      } finally {
+        isQrBusy = false;
       }
     }
 
+    // Menu 2: GPS & Kamera GPS
+    function refreshGps(silent = false) {
+      return new Promise((resolve) => {
+        if (!("geolocation" in navigator)) {
+          gpsMetaEl.textContent = "Perangkat tidak mendukung Geolocation.";
+          resolve(null);
+          return;
+        }
+        if (!silent) {
+          refreshGpsBtn.disabled = true;
+          gpsMetaEl.textContent = "Mengambil koordinat GPS...";
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            currentGps = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              accuracy: pos.coords.accuracy,
+              updatedAt: new Date().toISOString()
+            };
+            gpsCoordsEl.textContent = `Koordinat: ${currentGps.lat.toFixed(6)}, ${currentGps.lng.toFixed(6)}`;
+            gpsMetaEl.textContent = `Akurasi ±${Math.round(currentGps.accuracy)} m • ${formatTimestamp(currentGps.updatedAt)}`;
+            refreshGpsBtn.disabled = false;
+            resolve(currentGps);
+          },
+          (err) => {
+            gpsMetaEl.textContent = `GPS gagal (${err.message || err.code}).`;
+            if (!silent) setGpsCamStatus("Gagal memperbarui GPS.", "warn");
+            refreshGpsBtn.disabled = false;
+            resolve(currentGps);
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+        );
+      });
+    }
+
+    async function startGpsCamera() {
+      if (gpsStream) return;
+      try {
+        setGpsCamStatus("Meminta izin kamera & GPS...");
+        refreshGps(true);
+        gpsStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        gpsVideo.srcObject = gpsStream;
+        await gpsVideo.play();
+        startGpsCamBtn.disabled = true;
+        captureGpsBtn.disabled = false;
+        stopGpsCamBtn.disabled = false;
+        setGpsCamStatus("Kamera GPS aktif.", "success");
+      } catch (err) {
+        setGpsCamStatus(`Gagal menyalakan kamera: ${err.message || err}`, "error");
+      }
+    }
+
+    function stopGpsCamera() {
+      if (gpsStream) {
+        gpsStream.getTracks().forEach((t) => t.stop());
+        gpsStream = null;
+      }
+      gpsVideo.srcObject = null;
+      startGpsCamBtn.disabled = false;
+      captureGpsBtn.disabled = true;
+      stopGpsCamBtn.disabled = true;
+      setGpsCamStatus("Kamera GPS dimatikan.");
+    }
+	
+	let currentLocationLabel = "";
+
+    function formatCoordLine(gps) {
+      if (!gps) return "GPS: Tidak tersedia";
+      const acc = typeof gps.accuracy === "number" ? ` (±${Math.round(gps.accuracy)}m)` : "";
+      return `GPS: ${gps.lat.toFixed(6)}, ${gps.lng.toFixed(6)}${acc}`;
+    }
+
+    async function reverseGeocodeLabel(gps) {
+      if (!gps) return "";
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(gps.lat)}&lon=${encodeURIComponent(gps.lng)}&zoom=15&accept-language=id`;
+        const res = await fetch(url, { headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const a = data.address || {};
+        const area = a.village || a.suburb || a.hamlet || a.neighbourhood || "";
+        const district = a.city_district || a.subdistrict || a.district || "";
+        const regency = a.city || a.town || a.county || a.state_district || "";
+        const parts = [...new Set([area, district, regency].filter(Boolean))];
+        return parts.slice(0, 3).join(", ") || data.display_name?.split(",").slice(0, 3).join(",") || "";
+      } catch {
+        return "";
+      }
+    }
+
+    function latLngToOsmTile(lat, lng, zoom) {
+      const n = Math.pow(2, zoom);
+      const latRad = (lat * Math.PI) / 180;
+      const xTile = ((lng + 180) / 360) * n;
+      const yTile = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+      return { xTile, yTile, n };
+    }
+
+    function loadCorsImage(url, timeoutMs = 3500) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        const timer = setTimeout(() => resolve(null), timeoutMs);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve(img);
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(null);
+        };
+        img.src = url;
+      });
+    }
+
+    async function drawMiniMapWatermark(ctx, gps, x, y, size) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, size, size, 12);
+      ctx.clip();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(x, y, size, size);
+
+      let tileDrawn = false;
+      if (gps) {
+        const zoom = 16;
+        const { xTile, yTile, n } = latLngToOsmTile(gps.lat, gps.lng, zoom);
+        const baseX = Math.floor(xTile);
+        const baseY = Math.floor(yTile);
+        const offsetX = (xTile - baseX) * 256;
+        const offsetY = (yTile - baseY) * 256;
+
+        // Gambar grid 2x2 tile agar tidak ada celah kosong di sekitar pin
+        for (let dx = 0; dx <= 1; dx++) {
+          for (let dy = 0; dy <= 1; dy++) {
+            const tx = (baseX + dx + n) % n;
+            const ty = baseY + dy;
+            if (ty < 0 || ty >= n) continue;
+            const tileUrl = `https://tile.openstreetmap.org/${zoom}/${tx}/${ty}.png`;
+            const img = await loadCorsImage(tileUrl);
+            if (img) {
+              const drawX = x + (size / 2 - offsetX) + dx * 256;
+              const drawY = y + (size / 2 - offsetY) + dy * 256;
+              ctx.drawImage(img, drawX, drawY, 256, 256);
+              tileDrawn = true;
+            }
+          }
+        }
+      }
+
+      if (!tileDrawn) {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= size; g += 24) {
+          ctx.beginPath();
+          ctx.moveTo(x + g, y);
+          ctx.lineTo(x + g, y + size);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x, y + g);
+          ctx.lineTo(x + size, y + g);
+          ctx.stroke();
+        }
+      }
+
+      // Pin merah di tengah koordinat
+      const cx = x + size / 2;
+      const cy = y + size / 2;
+      ctx.fillStyle = "rgba(239, 68, 68, 0.28)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(cx, cy - 4, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, size, size, 12);
+      ctx.stroke();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    async function captureGpsPhoto() {
+      if (!gpsStream || !gpsVideo.videoWidth) return;
+      captureGpsBtn.disabled = true;
+      setGpsCamStatus("Mengambil GPS, label lokasi, dan peta...", "warn");
+
+      const gps = (await refreshGps(true)) || currentGps;
+      const locationLabel = gps
+        ? (await reverseGeocodeLabel(gps)) || currentLocationLabel || "Lokasi GPS"
+        : "";
+      if (locationLabel) currentLocationLabel = locationLabel;
+
+      const w = gpsVideo.videoWidth;
+      const h = gpsVideo.videoHeight;
+
+      gpsCanvas.width = w;
+      gpsCanvas.height = h;
+      const ctx = gpsCanvas.getContext("2d");
+      ctx.drawImage(gpsVideo, 0, 0, w, h);
+
+      const pad = Math.max(14, Math.round(w * 0.03));
+      const mapSize = Math.max(96, Math.min(168, Math.round(Math.min(w, h) * 0.22)));
+      const boxH = mapSize + pad * 2;
+      const boxY = h - boxH;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.fillRect(0, boxY, w, boxH);
+
+      // Peta mini di kiri bawah
+      await drawMiniMapWatermark(ctx, gps, pad, boxY + pad, mapSize);
+
+      // Teks watermark di sebelah kanan peta
+      const textX = pad + mapSize + pad;
+      const maxTextW = Math.max(120, w - textX - pad);
+      const fontSize = Math.max(13, Math.min(24, Math.round(w * 0.028)));
+      const lineHeight = Math.round(fontSize * 1.32);
+      let cursorY = boxY + pad + fontSize;
+
+      const note = gpsNoteInput.value.trim();
+      const lines = [
+        { text: locationLabel ? `Lokasi: ${locationLabel}` : "Lokasi: Tidak terdeteksi", color: "#38bdf8", bold: true },
+        { text: formatCoordLine(gps), color: "#f8fafc", bold: true },
+        { text: `Waktu: ${new Date().toLocaleString("id-ID")}`, color: "#cbd5e1", bold: false },
+      ];
+      if (note) {
+        lines.push({ text: `Catatan: ${note}`, color: "#86efac", bold: false });
+      }
+
+      for (const item of lines) {
+        ctx.fillStyle = item.color;
+        ctx.font = `${item.bold ? "700" : "500"} ${fontSize}px system-ui, sans-serif`;
+        const wrapped = wrapCanvasText(ctx, item.text, maxTextW).slice(0, 2);
+        for (const wl of wrapped) {
+          if (cursorY > h - pad) break;
+          ctx.fillText(wl, textX, cursorY);
+          cursorY += lineHeight;
+        }
+      }
+
+      let dataUrl = "";
+      try {
+        dataUrl = gpsCanvas.toDataURL("image/jpeg", 0.9);
+      } catch {
+        // Fallback jika tile peta memblokir export canvas
+        ctx.drawImage(gpsVideo, 0, 0, w, h);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+        ctx.fillRect(0, boxY, w, boxH);
+        await drawMiniMapWatermark(ctx, null, pad, boxY + pad, mapSize);
+        let fy = boxY + pad + fontSize;
+        for (const item of lines) {
+          ctx.fillStyle = item.color;
+          ctx.font = `${item.bold ? "700" : "500"} ${fontSize}px system-ui, sans-serif`;
+          ctx.fillText(item.text, textX, fy);
+          fy += lineHeight;
+        }
+        dataUrl = gpsCanvas.toDataURL("image/jpeg", 0.9);
+      }
+
+      gpsPreviewImg.src = dataUrl;
+      gpsPreviewImg.style.display = "block";
+      gpsPhotoBadge.textContent = gps ? "GPS + Peta" : "Tanpa GPS";
+
+      downloadGpsPhotoBtn.href = dataUrl;
+      downloadGpsPhotoBtn.download = `fazz-gps-${Date.now()}.jpg`;
+      downloadGpsPhotoBtn.style.display = "inline-flex";
+
+      const coordLine = formatCoordLine(gps);
+      gpsHistory = [
+        {
+          id: `${Date.now()}`,
+          locationLabel,
+          coordLine,
+          note,
+          timestamp: new Date().toISOString(),
+          mapsUrl: gps ? `https://www.google.com/maps?q=${gps.lat},${gps.lng}` : ""
+        },
+        ...gpsHistory
+      ].slice(0, 20);
+      saveJson(GPS_HISTORY_KEY, gpsHistory);
+      renderGpsHistory();
+
+      captureGpsBtn.disabled = !gpsStream;
+      setGpsCamStatus("Foto GPS + peta & label lokasi berhasil dibuat.", "success");
+    }
+
+    function renderGpsHistory() {
+      gpsHistoryCount.textContent = String(gpsHistory.length);
+      clearGpsHistoryBtn.disabled = gpsHistory.length === 0;
+      gpsHistoryList.innerHTML = "";
+      if (!gpsHistory.length) {
+        gpsHistoryList.innerHTML = `<li class="empty-history">Belum ada riwayat foto GPS.</li>`;
+        return;
+      }
+      gpsHistory.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "history-item";
+        li.innerHTML = `
+          <div class="history-meta"><span class="badge">FOTO GPS</span><span>${formatTimestamp(item.timestamp)}</span></div>
+          <div class="history-value"></div>
+          <div class="history-actions"></div>
+        `;
+        const summary = [
+          item.locationLabel ? `[${item.locationLabel}]` : "",
+          item.coordLine,
+          item.note ? `— ${item.note}` : ""
+        ].filter(Boolean).join(" ");
+        li.querySelector(".history-value").textContent = summary;
+
+        const actions = li.querySelector(".history-actions");
+        if (item.mapsUrl) {
+          const mapLink = document.createElement("a");
+          mapLink.className = "link-btn";
+          mapLink.href = item.mapsUrl;
+          mapLink.target = "_blank";
+          mapLink.rel = "noopener noreferrer";
+          mapLink.textContent = "Buka Maps";
+          actions.appendChild(mapLink);
+        }
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "Hapus";
+        delBtn.addEventListener("click", () => {
+          gpsHistory = gpsHistory.filter((x) => x.id !== item.id);
+          saveJson(GPS_HISTORY_KEY, gpsHistory);
+          renderGpsHistory();
+        });
+        actions.appendChild(delBtn);
+        gpsHistoryList.appendChild(li);
+      });
+    }
+
+   
+   
+
+    // Listeners
     soundToggleBtn.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       localStorage.setItem(SOUND_KEY, String(soundEnabled));
@@ -580,36 +1112,47 @@
       }
     });
 
-    startBtn.addEventListener("click", startCamera);
-    stopBtn.addEventListener("click", stopCamera);
+    startQrBtn.addEventListener("click", startQrCamera);
+    stopQrBtn.addEventListener("click", stopQrCamera);
 
-    fileInput.addEventListener("change", async (event) => {
-      const file = event.target.files?.[0];
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
       if (!file) return;
-
       try {
-        setStatus("Memindai gambar...");
+        if (isQrScanning) await stopQrCamera();
+        setQrStatus("Memindai gambar...");
         const decodedText = await html5QrCode.scanFile(file, true);
         handleScanSuccess(decodedText, { result: { format: { formatName: "QR_CODE" } } });
       } catch (err) {
-        setStatus(`Tidak dapat menemukan QR Code pada gambar: ${err}`, "error");
+        setQrStatus(`Tidak dapat menemukan QR Code: ${err}`, "error");
       } finally {
         fileInput.value = "";
       }
     });
 
     copyBtn.addEventListener("click", () => copyToClipboard(lastDecodedText));
-
     clearHistoryBtn.addEventListener("click", () => {
       scanHistory = [];
       lastDecodedText = "";
-      saveHistory();
-      renderHistory();
-      setStatus("Riwayat scan telah dihapus.");
+      saveJson(QR_HISTORY_KEY, scanHistory);
+      renderQrHistory();
+      setQrStatus("Riwayat scan dihapus.");
+    });
+
+    refreshGpsBtn.addEventListener("click", () => refreshGps(false));
+    startGpsCamBtn.addEventListener("click", startGpsCamera);
+    captureGpsBtn.addEventListener("click", captureGpsPhoto);
+    stopGpsCamBtn.addEventListener("click", stopGpsCamera);
+    clearGpsHistoryBtn.addEventListener("click", () => {
+      gpsHistory = [];
+      saveJson(GPS_HISTORY_KEY, gpsHistory);
+      renderGpsHistory();
+      setGpsCamStatus("Riwayat foto GPS dihapus.");
     });
 
     updateSoundButton();
-    renderHistory();
+    renderQrHistory();
+    renderGpsHistory();
   </script>
 </body>
 </html>
