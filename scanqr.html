@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fazz QR Code Scanner</title>
+  <link rel="icon" type="image/png" href="logo_fazz.png">
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #090d16;
+      min-height: 260px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button, .file-label {
+      flex: 1 1 auto;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    button.compact {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    button:hover, .file-label:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.danger:hover {
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .result-box, .history-box {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    .result-text {
+      word-break: break-word;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      min-height: 24px;
+      color: var(--text);
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .history-value {
+      word-break: break-word;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-actions button,
+    .history-actions a {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    .history-actions a.link-btn {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+      border: 1px solid var(--accent);
+    }
+
+    .empty-history {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 14px 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="top-bar">
+      <div>
+        <h1>Fazz QR Code Scanner</h1>
+        <p class="subtitle">Arahkan kamera ke QR Code atau pilih gambar dari perangkat Anda.</p>
+      </div>
+      <button id="soundToggleBtn" class="compact" type="button" aria-pressed="true">
+        Suara: Aktif
+      </button>
+    </div>
+
+    <div id="reader"></div>
+
+    <div class="controls">
+      <button id="startBtn" class="primary" type="button">Mulai Kamera</button>
+      <button id="stopBtn" class="danger" type="button" disabled>Stop Kamera</button>
+      <label class="file-label" for="fileInput">Upload Gambar</label>
+      <input id="fileInput" type="file" accept="image/*" />
+    </div>
+
+    <div id="statusMsg" class="status">Kamera belum aktif.</div>
+
+    <section class="result-box" aria-live="polite">
+      <div class="section-header">
+        <span>Hasil Pemindaian</span>
+        <span id="formatBadge" class="badge">Menunggu</span>
+      </div>
+      <div id="resultText" class="result-text">Belum ada QR Code yang dipindai.</div>
+      <div class="result-actions">
+        <button id="copyBtn" type="button" disabled>Salin Teks</button>
+        <a id="openLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none; flex:1;">
+          <button type="button" class="primary" style="width:100%;">Buka Tautan</button>
+        </a>
+      </div>
+    </section>
+
+    <section class="history-box" aria-label="Riwayat Pemindaian">
+      <div class="section-header">
+        <span>Riwayat Scan (<span id="historyCount">0</span>)</span>
+        <button id="clearHistoryBtn" class="compact danger" type="button" disabled>Hapus Riwayat</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "qr_scanner_history_v1";
+    const SOUND_KEY = "qr_scanner_sound_enabled_v1";
+    const MAX_HISTORY = 50;
+
+    const html5QrCode = new Html5Qrcode("reader");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const fileInput = document.getElementById("fileInput");
+    const statusMsg = document.getElementById("statusMsg");
+    const resultText = document.getElementById("resultText");
+    const formatBadge = document.getElementById("formatBadge");
+    const copyBtn = document.getElementById("copyBtn");
+    const openLinkBtn = document.getElementById("openLinkBtn");
+    const historyList = document.getElementById("historyList");
+    const historyCount = document.getElementById("historyCount");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+    let isScanning = false;
+    let lastDecodedText = "";
+    let lastBeepAt = 0;
+    let audioCtx = null;
+    let soundEnabled = localStorage.getItem(SOUND_KEY) !== "false";
+    let scanHistory = loadHistory();
+
+    function updateSoundButton() {
+      soundToggleBtn.textContent = soundEnabled ? "Suara: Aktif" : "Suara: Mati";
+      soundToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
+    }
+
+    function playBeep() {
+      if (!soundEnabled) return;
+
+      // Cegah bip beruntun terlalu rapat saat kamera membaca frame yang sama
+      const now = Date.now();
+      if (now - lastBeepAt < 900) return;
+      lastBeepAt = now;
+
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // Nada A5
+
+        gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 0.015);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        oscillator.start(audioCtx.currentTime);
+        oscillator.stop(audioCtx.currentTime + 0.17);
+      } catch {
+        // Abaikan jika browser memblokir audio sebelum interaksi pengguna
+      }
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(scanHistory));
+      } catch {
+        setStatus("Gagal menyimpan riwayat ke localStorage.", "error");
+      }
+    }
+
+    function formatTimestamp(isoString) {
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    function addToHistory(text, formatName) {
+      // Hindari menyimpan item persis sama secara berurutan di posisi teratas
+      if (scanHistory.length > 0 && scanHistory[0].text === text) {
+        return;
+      }
+
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        text,
+        format: formatName || "QR_CODE",
+        timestamp: new Date().toISOString()
+      };
+
+      scanHistory = [entry, ...scanHistory].slice(0, MAX_HISTORY);
+      saveHistory();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      historyCount.textContent = String(scanHistory.length);
+      clearHistoryBtn.disabled = scanHistory.length === 0;
+      historyList.innerHTML = "";
+
+      if (scanHistory.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-history";
+        empty.textContent = "Belum ada riwayat scan tersimpan.";
+        historyList.appendChild(empty);
+        return;
+      }
+
+      scanHistory.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "history-item";
+
+        const meta = document.createElement("div");
+        meta.className = "history-meta";
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = item.format;
+
+        const time = document.createElement("span");
+        time.textContent = formatTimestamp(item.timestamp);
+
+        meta.append(badge, time);
+
+        const value = document.createElement("div");
+        value.className = "history-value";
+        value.textContent = item.text;
+
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
+
+        const itemCopyBtn = document.createElement("button");
+        itemCopyBtn.type = "button";
+        itemCopyBtn.textContent = "Salin";
+        itemCopyBtn.addEventListener("click", () => copyToClipboard(item.text));
+
+        actions.appendChild(itemCopyBtn);
+
+        if (isValidHttpUrl(item.text)) {
+          const link = document.createElement("a");
+          link.className = "link-btn";
+          link.href = item.text;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Buka Link";
+          actions.appendChild(link);
+        }
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "Hapus";
+        delBtn.addEventListener("click", () => {
+          scanHistory = scanHistory.filter((entry) => entry.id !== item.id);
+          saveHistory();
+          renderHistory();
+        });
+        actions.appendChild(delBtn);
+
+        li.append(meta, value, actions);
+        historyList.appendChild(li);
+      });
+    }
+
+    function setStatus(msg, type = "") {
+      statusMsg.textContent = msg;
+      statusMsg.className = `status ${type}`.trim();
+    }
+
+    function isValidHttpUrl(str) {
+      try {
+        const url = new URL(str);
+        return url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    async function copyToClipboard(text) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus("Teks disalin ke clipboard.", "success");
+      } catch {
+        setStatus("Gagal menyalin teks ke clipboard.", "error");
+      }
+    }
+
+    function handleScanSuccess(decodedText, decodedResult) {
+      const isNewResult = decodedText !== lastDecodedText;
+      const formatName = decodedResult?.result?.format?.formatName || "QR_CODE";
+
+      lastDecodedText = decodedText;
+      resultText.textContent = decodedText;
+      formatBadge.textContent = formatName;
+      copyBtn.disabled = false;
+
+      if (isValidHttpUrl(decodedText)) {
+        openLinkBtn.href = decodedText;
+        openLinkBtn.style.display = "block";
+      } else {
+        openLinkBtn.style.display = "none";
+        openLinkBtn.removeAttribute("href");
+      }
+
+      if (isNewResult) {
+        playBeep();
+        addToHistory(decodedText, formatName);
+      }
+
+      setStatus("QR Code berhasil dibaca!", "success");
+    }
+
+    async function startCamera() {
+      if (isScanning) return;
+      try {
+        setStatus("Meminta izin akses kamera...");
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: { width: 220, height: 220 }
+          },
+          (decodedText, decodedResult) => {
+            handleScanSuccess(decodedText, decodedResult);
+          },
+          () => {
+            // Frame tanpa QR code diabaikan
+          }
+        );
+        isScanning = true;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        setStatus("Kamera aktif. Arahkan ke QR Code.", "success");
+      } catch (err) {
+        setStatus(`Gagal mengakses kamera: ${err}`, "error");
+      }
+    }
+
+    async function stopCamera() {
+      if (!isScanning) return;
+      try {
+        await html5QrCode.stop();
+        isScanning = false;
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        setStatus("Kamera dihentikan.");
+      } catch (err) {
+        setStatus(`Gagal menghentikan kamera: ${err}`, "error");
+      }
+    }
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(SOUND_KEY, String(soundEnabled));
+      updateSoundButton();
+      if (soundEnabled) {
+        lastBeepAt = 0;
+        playBeep();
+      }
+    });
+
+    startBtn.addEventListener("click", startCamera);
+    stopBtn.addEventListener("click", stopCamera);
+
+    fileInput.addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      try {
+        setStatus("Memindai gambar...");
+        const decodedText = await html5QrCode.scanFile(file, true);
+        handleScanSuccess(decodedText, { result: { format: { formatName: "QR_CODE" } } });
+      } catch (err) {
+        setStatus(`Tidak dapat menemukan QR Code pada gambar: ${err}`, "error");
+      } finally {
+        fileInput.value = "";
+      }
+    });
+
+    copyBtn.addEventListener("click", () => copyToClipboard(lastDecodedText));
+
+    clearHistoryBtn.addEventListener("click", () => {
+      scanHistory = [];
+      lastDecodedText = "";
+      saveHistory();
+      renderHistory();
+      setStatus("Riwayat scan telah dihapus.");
+    });
+
+    updateSoundButton();
+    renderHistory();
+  </script>
+</body>
+</html>
