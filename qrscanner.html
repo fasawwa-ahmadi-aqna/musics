@@ -75,6 +75,27 @@
     .tab-panel {
       animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+	@keyframes dzikirFadeCycle {
+      0% {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      15% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      82% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+    }
+    .dzikir-fade-infinite {
+      animation: dzikirFadeCycle 3.2s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
@@ -102,6 +123,9 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-bold tracking-tight text-white text-base sm:text-lg">Fazz GeoScan</span>
+			<span id="dzikirTicker" class="dzikir-fade-infinite text-base font-semibold text-teal-300/95 tracking-wide">
+				Subhanallah
+            </span>
           </div>
           <p class="text-xs text-slate-400 hidden sm:block">QR Code Scanner & GPS Geo-Tag Camera</p>
         </div>
@@ -454,6 +478,36 @@
     const topTabNav = document.getElementById('topTabNav');
     const navButtons = document.querySelectorAll('.nav-btn');
     const statusBadge = document.getElementById('statusBadge');
+	
+	const DZIKIR_LIST = [
+      'Subhanallah',
+      'Alhamdulillah',
+      'Laa ilaha illallah',
+      'Allahu Akbar',
+    ];
+
+	const el = {
+      dzikirTicker: document.getElementById('dzikirTicker'),
+	}
+	const dzikirState = {
+	  dzikirIndex: 0,
+	  dzikirInterval: null,
+	};
+
+	function startDzikirTicker() {
+	  if (!el.dzikirTicker) return;
+
+	  el.dzikirTicker.textContent = DZIKIR_LIST[dzikirState.dzikirIndex];
+	  if (dzikirState.dzikirInterval) clearInterval(dzikirState.dzikirInterval);
+
+	  dzikirState.dzikirInterval = setInterval(() => {
+		dzikirState.dzikirIndex = (dzikirState.dzikirIndex + 1) % DZIKIR_LIST.length;
+		el.dzikirTicker.classList.remove('dzikir-fade-infinite');
+		void el.dzikirTicker.offsetWidth; // trigger reflow agar animasi terulang
+		el.dzikirTicker.textContent = DZIKIR_LIST[dzikirState.dzikirIndex];
+		el.dzikirTicker.classList.add('dzikir-fade-infinite');
+	  }, 3200);
+	}
 
     function setStatus(label, colorClass = 'bg-emerald-400') {
       statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${colorClass}"></span><span>${label}</span>`;
@@ -1099,8 +1153,8 @@
       }
       return cut + '...';
     }
-
-    btnResetGPSPhoto.addEventListener('click', () => {
+	
+	btnResetGPSPhoto.addEventListener('click', () => {
       gpsCapturedImg.src = '';
       gpsCapturedImg.classList.add('hidden');
       gpsPhotoEmpty.classList.remove('hidden');
@@ -1108,7 +1162,7 @@
       btnDownloadGPSPhoto.classList.add('pointer-events-none', 'opacity-40');
       btnResetGPSPhoto.disabled = true;
     });
-	  
+
 	btnDownloadGPSPhoto.addEventListener('click', (e) => {
 	  const dataUrl = btnDownloadGPSPhoto.href || '';
 	  if (!dataUrl.startsWith('data:image/')) return;
@@ -1118,8 +1172,8 @@
 		const fileName = btnDownloadGPSPhoto.download || `gps-photo-${Date.now()}.png`;
 		window.AndroidBridge.saveBase64Image(dataUrl, fileName);
 	  }
-	});  
+	});
+	startDzikirTicker()
   </script>
 </body>
 </html>
-
