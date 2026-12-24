@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konverter Lirik Lagu ke LRC</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+
+    .audio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    audio {
+      flex: 1;
+      min-width: 240px;
+      height: 38px;
+    }
+
+    .clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: var(--accent);
+    }
+
+    button,
+    .file-label {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    button:hover,
+    .file-label:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary,
+    .file-label.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover,
+    .file-label.secondary:hover {
+      background: #172554;
+      border-color: var(--accent);
+    }
+
+    button.success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    button.success:hover {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 840px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    textarea.raw-lyrics {
+      width: 100%;
+      min-height: 360px;
+      resize: vertical;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .sync-list {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 8px;
+      min-height: 360px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lyric-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: #111b2e;
+      border: 1px solid transparent;
+    }
+
+    .lyric-row.active {
+      border-color: var(--accent);
+      background: #0c233b;
+    }
+
+    .time-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      min-width: 84px;
+      text-align: center;
+      padding: 3px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .time-badge.set {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .lyric-text {
+      flex: 1;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 5px;
+    }
+
+    .panel-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .status.ok {
+      color: var(--success);
+    }
+
+    .status.warn {
+      color: var(--warning);
+    }
+
+    .lrc-preview {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Konverter Lirik Lagu ke LRC</h1>
+      <p>Tempelkan lirik biasa, putar audio (opsional), beri tanda waktu per baris, lalu unduh file <code>.lrc</code>.</p>
+    </header>
+
+    <div class="card">
+      <div class="meta-grid">
+        <div class="field">
+          <label for="metaTitle">Judul Lagu ([ti:])</label>
+          <input type="text" id="metaTitle" placeholder="Contoh: Senja di Kota Lama" />
+        </div>
+        <div class="field">
+          <label for="metaArtist">Penyanyi ([ar:])</label>
+          <input type="text" id="metaArtist" placeholder="Contoh: Bintang Senja" />
+        </div>
+        <div class="field">
+          <label for="metaAlbum">Album ([al:])</label>
+          <input type="text" id="metaAlbum" placeholder="Contoh: Akustik Malam" />
+        </div>
+        <div class="field">
+          <label for="autoStepSec">Jeda Otomatis Jika Tanpa Audio (detik)</label>
+          <input type="number" id="autoStepSec" value="4" min="1" max="30" step="0.5" />
+        </div>
+      </div>
+
+      <div class="audio-bar">
+        <label class="file-label secondary" for="audioFile">Pilih File Audio</label>
+        <input type="file" id="audioFile" accept="audio/*" />
+        <audio id="audioPlayer" controls></audio>
+        <div class="clock" id="currentClock">[00:00.00]</div>
+        <button type="button" id="tapCurrentBtn" class="success">Tandai Baris Aktif</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>1. Lirik Biasa (Satu Baris = Satu Lirik)</h2>
+          <button type="button" id="sampleBtn" class="secondary btn-sm">Muat Contoh</button>
+        </div>
+        <textarea id="rawLyrics" class="raw-lyrics" placeholder="Tempelkan lirik biasa di sini..."></textarea>
+        <div class="panel-footer">
+          <span class="status" id="rawCount">0 baris</span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" id="clearRawBtn" class="secondary btn-sm">Bersihkan</button>
+            <button type="button" id="autoEstimateBtn" class="secondary btn-sm">Estimasi Waktu Otomatis</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>2. Penyinkronan Waktu per Baris</h2>
+          <span class="hint">Klik "Set Waktu" saat vokal masuk</span>
+        </div>
+        <div id="syncList" class="sync-list"></div>
+        <div class="panel-footer">
+          <span class="status" id="syncStatus">0 / 0 baris bertanda waktu</span>
+          <button type="button" id="resetTimesBtn" class="secondary btn-sm">Hapus Semua Waktu</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top: 18px;">
+      <div class="panel-header">
+        <h2>3. Hasil Format LRC</h2>
+        <span class="hint" id="lrcFileName">lirik.lrc</span>
+      </div>
+      <textarea id="lrcOutput" class="lrc-preview" readonly placeholder="Hasil LRC akan muncul di sini..."></textarea>
+      <div class="panel-footer">
+        <span class="status" id="outputStatus">Siap diunduh</span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" id="copyBtn" class="secondary">Salin LRC</button>
+          <button type="button" id="downloadBtn">Unduh .LRC</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SAMPLE_LYRICS = `Lampu jalan mulai menyala satu per satu
+Angin sore membawa cerita yang lalu
+Langkah kaki pelan menyusuri trotoar
+Menunggu kabut turun di ujung senja
+Semua rasa tertinggal di balik jendela`;
+
+    const metaTitle = document.getElementById("metaTitle");
+    const metaArtist = document.getElementById("metaArtist");
+    const metaAlbum = document.getElementById("metaAlbum");
+    const autoStepSec = document.getElementById("autoStepSec");
+    const audioFile = document.getElementById("audioFile");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const currentClock = document.getElementById("currentClock");
+    const tapCurrentBtn = document.getElementById("tapCurrentBtn");
+
+    const rawLyrics = document.getElementById("rawLyrics");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const clearRawBtn = document.getElementById("clearRawBtn");
+    const autoEstimateBtn = document.getElementById("autoEstimateBtn");
+    const rawCount = document.getElementById("rawCount");
+
+    const syncList = document.getElementById("syncList");
+    const syncStatus = document.getElementById("syncStatus");
+    const resetTimesBtn = document.getElementById("resetTimesBtn");
+
+    const lrcOutput = document.getElementById("lrcOutput");
+    const lrcFileName = document.getElementById("lrcFileName");
+    const outputStatus = document.getElementById("outputStatus");
+    const copyBtn = document.getElementById("copyBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    // Array objek: { text: string, timeSec: number | null }
+    let linesState = [];
+    let activeIndex = 0;
+    let audioUrl = null;
+
+    function formatLrcTime(seconds) {
+      if (seconds === null || seconds === undefined || Number.isNaN(seconds)) {
+        return "[--:--.--]";
+      }
+      const clamped = Math.max(0, seconds);
+      const mins = Math.floor(clamped / 60);
+      const secs = Math.floor(clamped % 60);
+      const hundredths = Math.floor((clamped - Math.floor(clamped)) * 100);
+
+      const pad2 = (n) => String(n).padStart(2, "0");
+      return `[${pad2(mins)}:${pad2(secs)}.${pad2(hundredths)}]`;
+    }
+
+    function slugifyFileName(title) {
+      const cleaned = (title || "lirik")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return `${cleaned || "lirik"}.lrc`;
+    }
+
+    function syncLinesFromTextarea() {
+      const incomingLines = rawLyrics.value
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      rawCount.textContent = `${incomingLines.length} baris`;
+
+      // Pertahankan timestamp yang sudah ada jika indeks & teks masih cocok
+      linesState = incomingLines.map((text, idx) => {
+        const existing = linesState[idx];
+        if (existing && existing.text === text) {
+          return existing;
+        }
+        return { text, timeSec: null };
+      });
+
+      if (activeIndex >= linesState.length) {
+        activeIndex = Math.max(0, linesState.length - 1);
+      }
+
+      renderSyncList();
+      renderLrcOutput();
+    }
+
+    function setLineTime(index, timeSec) {
+      if (!linesState[index]) return;
+      linesState[index].timeSec = Math.max(0, timeSec);
+      activeIndex = Math.min(index + 1, linesState.length - 1);
+      renderSyncList();
+      renderLrcOutput();
+    }
+
+    function clearLineTime(index) {
+      if (!linesState[index]) return;
+      linesState[index].timeSec = null;
+      renderSyncList();
+      renderLrcOutput();
+    }
+
+    function renderSyncList() {
+      syncList.innerHTML = "";
+
+      if (linesState.length === 0) {
+        syncList.innerHTML = `<div class="hint" style="padding: 12px;">Belum ada baris lirik. Masukkan lirik biasa di kolom kiri.</div>`;
+        syncStatus.textContent = "0 / 0 baris bertanda waktu";
+        return;
+      }
+
+      let taggedCount = 0;
+
+      linesState.forEach((item, idx) => {
+        if (item.timeSec !== null) taggedCount++;
+
+        const row = document.createElement("div");
+        row.className = `lyric-row${idx === activeIndex ? " active" : ""}`;
+
+        const badge = document.createElement("span");
+        badge.className = `time-badge${item.timeSec !== null ? " set" : ""}`;
+        badge.textContent = formatLrcTime(item.timeSec);
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "lyric-text";
+        textSpan.textContent = item.text;
+
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+
+        const setBtn = document.createElement("button");
+        setBtn.type = "button";
+        setBtn.className = "btn-sm";
+        setBtn.textContent = "Set Waktu";
+        setBtn.title = "Gunakan waktu audio saat ini (atau waktu estimasi jika audio belum diputar)";
+        setBtn.addEventListener("click", () => {
+          activeIndex = idx;
+          const step = parseFloat(autoStepSec.value) || 4;
+          const currentAudioTime = audioPlayer.currentTime || 0;
+          const fallbackTime = idx === 0
+            ? 0
+            : (linesState[idx - 1]?.timeSec ?? (idx - 1) * step) + step;
+
+          const chosenTime = audioPlayer.src && (audioPlayer.currentTime > 0 || !audioPlayer.paused)
+            ? currentAudioTime
+            : fallbackTime;
+
+          setLineTime(idx, chosenTime);
+        });
+
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "secondary btn-sm";
+        clearBtn.textContent = "×";
+        clearBtn.title = "Hapus waktu baris ini";
+        clearBtn.addEventListener("click", () => clearLineTime(idx));
+
+        actions.appendChild(setBtn);
+        actions.appendChild(clearBtn);
+
+        row.appendChild(badge);
+        row.appendChild(textSpan);
+        row.appendChild(actions);
+
+        row.addEventListener("click", (e) => {
+          if (e.target.tagName === "BUTTON") return;
+          activeIndex = idx;
+          renderSyncList();
+        });
+
+        syncList.appendChild(row);
+      });
+
+      syncStatus.textContent = `${taggedCount} / ${linesState.length} baris bertanda waktu`;
+    }
+
+    function renderLrcOutput() {
+      const fileName = slugifyFileName(metaTitle.value);
+      lrcFileName.textContent = fileName;
+
+      const header = [];
+      if (metaTitle.value.trim()) header.push(`[ti:${metaTitle.value.trim()}]`);
+      if (metaArtist.value.trim()) header.push(`[ar:${metaArtist.value.trim()}]`);
+      if (metaAlbum.value.trim()) header.push(`[al:${metaAlbum.value.trim()}]`);
+
+      const body = linesState.map((item) => {
+        return `${formatLrcTime(item.timeSec)}${item.text}`;
+      });
+
+      const allLines = [...header, ...body];
+      lrcOutput.value = allLines.join("\n");
+
+      const untagged = linesState.filter((l) => l.timeSec === null).length;
+      if (linesState.length === 0) {
+        outputStatus.textContent = "Belum ada lirik";
+        outputStatus.className = "status";
+      } else if (untagged > 0) {
+        outputStatus.textContent = `Masih ada ${untagged} baris bertanda [--:--.--] (bisa diedit manual setelah diunduh)`;
+        outputStatus.className = "status warn";
+      } else {
+        outputStatus.textContent = "Semua baris sudah memiliki timestamp";
+        outputStatus.className = "status ok";
+      }
+    }
+
+    audioFile.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = URL.createObjectURL(file);
+      audioPlayer.src = audioUrl;
+
+      if (!metaTitle.value.trim()) {
+        metaTitle.value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+        renderLrcOutput();
+      }
+    });
+
+    audioPlayer.addEventListener("timeupdate", () => {
+      currentClock.textContent = formatLrcTime(audioPlayer.currentTime || 0);
+    });
+
+    tapCurrentBtn.addEventListener("click", () => {
+      if (linesState.length === 0) return;
+      const now = audioPlayer.currentTime || 0;
+      setLineTime(activeIndex, now);
+    });
+
+    autoEstimateBtn.addEventListener("click", () => {
+      if (linesState.length === 0) return;
+      const step = Math.max(0.5, parseFloat(autoStepSec.value) || 4);
+      const duration = audioPlayer.duration && Number.isFinite(audioPlayer.duration)
+        ? audioPlayer.duration
+        : null;
+
+      const interval = duration
+        ? (duration * 0.92) / linesState.length
+        : step;
+
+      linesState.forEach((item, idx) => {
+        item.timeSec = Number((idx * interval).toFixed(2));
+      });
+
+      renderSyncList();
+      renderLrcOutput();
+    });
+
+    resetTimesBtn.addEventListener("click", () => {
+      linesState.forEach((item) => {
+        item.timeSec = null;
+      });
+      activeIndex = 0;
+      renderSyncList();
+      renderLrcOutput();
+    });
+
+    sampleBtn.addEventListener("click", () => {
+      metaTitle.value = "Senja di Kota Lama";
+      metaArtist.value = "Bintang Senja";
+      metaAlbum.value = "Akustik Malam";
+      rawLyrics.value = SAMPLE_LYRICS;
+      syncLinesFromTextarea();
+    });
+
+    clearRawBtn.addEventListener("click", () => {
+      rawLyrics.value = "";
+      linesState = [];
+      activeIndex = 0;
+      syncLinesFromTextarea();
+    });
+
+    rawLyrics.addEventListener("input", syncLinesFromTextarea);
+    [metaTitle, metaArtist, metaAlbum].forEach((el) => {
+      el.addEventListener("input", renderLrcOutput);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!lrcOutput.value.trim()) return;
+      try {
+        await navigator.clipboard.writeText(lrcOutput.value);
+        outputStatus.textContent = "Teks LRC tersalin ke clipboard";
+        outputStatus.className = "status ok";
+      } catch {
+        lrcOutput.select();
+        document.execCommand("copy");
+        outputStatus.textContent = "Teks LRC tersalin ke clipboard";
+        outputStatus.className = "status ok";
+      }
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!lrcOutput.value.trim()) return;
+      const blob = new Blob([lrcOutput.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = slugifyFileName(metaTitle.value);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // Muat contoh awal
+    metaTitle.value = "Senja di Kota Lama";
+    metaArtist.value = "Bintang Senja";
+    rawLyrics.value = SAMPLE_LYRICS;
+    syncLinesFromTextarea();
+  </script>
+</body>
+</html>
