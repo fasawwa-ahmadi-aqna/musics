@@ -1108,6 +1108,17 @@
       btnDownloadGPSPhoto.classList.add('pointer-events-none', 'opacity-40');
       btnResetGPSPhoto.disabled = true;
     });
+	  
+	btnDownloadGPSPhoto.addEventListener('click', (e) => {
+	  const dataUrl = btnDownloadGPSPhoto.href || '';
+	  if (!dataUrl.startsWith('data:image/')) return;
+
+	  if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64Image === 'function') {
+		e.preventDefault();
+		const fileName = btnDownloadGPSPhoto.download || `gps-photo-${Date.now()}.png`;
+		window.AndroidBridge.saveBase64Image(dataUrl, fileName);
+	  }
+	});  
   </script>
 </body>
 </html>
